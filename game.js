@@ -26,6 +26,7 @@ function build(i){
     if(pr=="k"){dy=330;x=px+(R()-.5)*30}
     else if(pr=="t"){dy=260+R()*80;x=px+(R()<.5?-1:1)*(70+R()*70)}
     else if(pr=="kn")dy=160;else if(pr=="bl")dy=170;
+    if(pr!="k"&&pr!="t"){dy=Math.min(dy,145);x=Math.max(px-90,Math.min(px+90,x))}
     if(role[k]=="k"||role[k]=="t"||pr=="k")w=Math.max(w,130);
     if(role[k]=="mv")w=Math.min(w,100);
     if(k==n){w=150;x=W/2}
@@ -39,9 +40,15 @@ function build(i){
     if(role[k]=="kn")KN.push({y:y-86,p:R()*6,r:W/2-60});
     if(role[k]=="n"&&pr=="n"&&k<n&&w>=(i>=5?66:88)&&R()<d.sp){const l=Math.min(36+R()*14,i>=5?w-40:99);h.sp=[{a:R()<.5?6:w-6-l,l}]}
     if(i==4&&k==17&&h.sp){h.sp[0].a=6;h.sp[0].l=24}
+    if(i==6&&k==27&&h.sp)h.sp=[];
     if(role[k]=="n"&&pr=="n"&&k<n&&!h.sp){const q=R2();let c=0;if(i>=1&&q<(c+=.09))h.hn=1;else if(i>=1&&q<(c+=.09))h.so=1;else if(i>=2&&w>=66&&q<(c+=.09))h.pl=1;else if(i>=3&&w>=66&&q<(c+=.09))h.st=1}
     SH.push(h);px=x;
   }
+  SH.forEach((h,j)=>{
+    if(h.sp&&h.sp.length){const l=Math.min(h.sp[0].l,36),left=h.sp[0].a<=6.5;h.w=Math.max(h.w,130);h.sp=[{a:left?6:h.w-6-l,l}];if(j>0&&(SH[j-1].st||SH[j-1].pl))h.sp=[]}
+    if(h.pl||h.st)h.w=Math.max(h.w,96);
+    h.bx=h.x=h.ox=Math.max(h.w/2+8,Math.min(W-h.w/2-8,h.x));
+  });
   const ens=(f,lvl,cnt)=>{if(i<lvl)return;const ok=h=>h.r=="n"&&h.pr!="k"&&h.pr!="t"&&!h.goal&&!h.sp&&!h.pl&&!h.st&&h.w>=66;while(SH.filter(h=>h[f]).length<cnt){let el=SH.filter(h=>ok(h)&&!h.hn&&!h.so);if(!el.length&&!SH.some(h=>h[f]))el=SH.filter(ok);if(!el.length)break;const h=el[Math.floor(R2()*el.length)];h.hn=h.so=0;h[f]=1}};const xn=i>=10?1+Math.floor((i-6)/4):1;ens("pl",2,xn);ens("st",3,xn);ens("hn",1,1);ens("so",1,1);
   {const el=SH.filter(h=>(h.r=="n"||h.r=="kn"||h.r=="bl")&&!h.goal&&!h.sp&&!h.pl&&!h.st&&!h.hn&&!h.so);let py=0;[.33,.66,.99].forEach((f,j)=>{const t=y*f;let b=null;for(const h of el)if(!h.cpn&&h.y<py-100&&(!b||Math.abs(h.y-t)<Math.abs(b.y-t)))b=h;if(b){b.cpn=j+1;py=b.y}})}
   goalY=y;
@@ -81,10 +88,10 @@ function win(){
   playing=false;clearRun();$("tm").style.display="none";const rw=Math.min(500,LV[lv].r);S.coins+=rw;S.done=Math.max(S.done,lv+1);const prevB=S.best[lv],isB=prevB==null||lt<prevB;if(isB)S.best[lv]=Math.round(lt);save();hud();
   const last=lv>=LV.length-1;
   $("ov").innerHTML='<div class="box"><h1>'+(last?"Alle Level geschafft!":"Level "+(lv+1)+" geschafft!")+'</h1><p><b>Zeit: '+fmt(lt)+'</b><br>'+(isB?"🏆 Neue Bestzeit!":"Bestzeit: "+fmt(prevB))+'<br><b>+'+rw+' Crunchies!</b> Du hast jetzt '+S.coins+' <i class=cr></i>. Im Menü kannst du neue Toasts kaufen.</p><p id="sb" class="sbm">Trage Zeit ein…</p>'+(last?'':'<button class="go" id="nx">Level '+(lv+2)+'</button>')+'<button class="go alt" id="me">Menü</button></div>';
-  $("ov").style.display="flex";if(!last)$("nx").onclick=()=>startLevel(lv+1);$("me").onclick=()=>menu();submitTime(lv,lt).then(r=>{const e=$("sb");if(e)e.textContent=r=="new"?"🏆 Neue Bestzeit im Leaderboard!":r=="keep"?"Deine Bestzeit im Leaderboard ist schneller.":"Leaderboard hier nicht verfügbar. Die Zeit wurde nicht eingetragen."});
+  $("ov").style.display="flex";if(!last)$("nx").onclick=()=>startLevel(lv+1);$("me").onclick=()=>menu();submitTime(lv,lt).then(r=>{const e=$("sb");if(e)e.textContent=r});
 }
 let home=true;
-function show(html,hm){if(shopTimer){clearInterval(shopTimer);shopTimer=0}const o=$("ov");o.className=hm?"home":"";o.innerHTML=html;o.style.display="flex";$("hud").style.display="none";$("tm").style.display="none";playing=false}
+function show(html,hm){msg=0;if(shopTimer){clearInterval(shopTimer);shopTimer=0}const o=$("ov");o.className=hm?"home":"";o.innerHTML=html;o.style.display="flex";$("hud").style.display="none";$("tm").style.display="none";playing=false}
 function hideOv(){$("ov").style.display="none";$("hud").style.display="flex";$("tm").style.display=runOn?"block":"none"}
 function bind(fn){document.querySelectorAll(".slot").forEach(b=>{const i=+b.dataset.i,c=b.querySelector("canvas").getContext("2d");c.save();c.translate(48,94);c.scale(1.05,1.05);toast(c,SK[i],1,1,0,-.3);c.restore();b.onclick=()=>fn(i)})}
 let shopTimer=0;
@@ -162,9 +169,9 @@ function levels(){
   document.querySelectorAll(".lb").forEach(b=>b.onclick=()=>startLevel(+b.dataset.l));
   $("bk").onclick=menu;
 }
-function askName(){
-  show('<div class="box"><h1>Willkommen!</h1><p>Wie möchtest du heißen? Unter diesem Namen stehst du auf dem Leaderboard.</p><input id="nm" class="nmi" maxlength="14" placeholder="Dein Name" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Name"><p id="ne"></p><button class="go" id="ok">Los geht’s</button></div>');
-  const go=()=>{const v=$("nm").value.trim().replace(/\s+/g," ");if(v.length<2){$("ne").textContent="Bitte mindestens 2 Zeichen.";return}S.name=v;save();menu()};
+function askName(note){
+  show('<div class="box"><h1>Willkommen!</h1><p>Wie möchtest du heißen? Unter diesem Namen stehst du auf dem Leaderboard.</p><input id="nm" class="nmi" maxlength="14" placeholder="Dein Name" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Name"><p id="ne">'+(note||"")+'</p><button class="go" id="ok">Los geht’s</button></div>');
+  const go=async()=>{const v=$("nm").value.trim().replace(/\s+/g," ");if(v.length<2){$("ne").textContent="Bitte mindestens 2 Zeichen.";return}$("ok").disabled=true;$("ne").textContent="Prüfe Namen…";const r=await claimName(v);$("ok").disabled=false;if(r=="taken"){$("ne").textContent="Dieser Name ist schon vergeben. Wähle einen anderen.";return}S.name=v;save();syncBest();flushQueue();menu()};
   $("ok").onclick=go;$("nm").onkeydown=e=>{if(e.key=="Enter")go()};
 }
 function applyTheme(){document.body.classList.toggle("dk",!!S.dark)}
@@ -432,6 +439,7 @@ applyTheme();
 {const run=S.name?loadRun():null;
  if(run&&restoreRun(run)){hud();resumeScreen()}else{clearRun();hud();menu();if(!S.name)askName()}}
 setInterval(saveRun,1000);
+if(S.name){claimName(S.name).then(r=>{if(r=="taken"){S.name="";S.lbSynced=false;save();clearRun();askName("Dieser Name ist schon vergeben. Wähle bitte einen neuen.")}else{syncBest();flushQueue()}})}
 document.addEventListener("visibilitychange",()=>{if(document.hidden)saveRun()});
 addEventListener("pagehide",saveRun);
 wrap.addEventListener("contextmenu",e=>e.preventDefault());
