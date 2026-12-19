@@ -1,0 +1,11 @@
+{
+  "name": "Toast Jump",
+  "short_name": "Toast Jump",
+  "description": "Schleudere deinen Toast durch die Küche nach oben.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#2a1409",
+  "theme_color": "#2a1409"
+}
